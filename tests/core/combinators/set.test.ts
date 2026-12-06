@@ -27,6 +27,16 @@ describe('setOf (runtime)', () => {
     expect(isStringSet(undefined as unknown)).toBe(false);
   });
 
+  it('rejects non-set inputs without invoking the value guard', () => {
+    const valueGuard = jest.fn(isString);
+    const isValidSet = setOf(valueGuard);
+
+    expect(isValidSet(['a', 'b'] as unknown)).toBe(false);
+    expect(isValidSet({ [Symbol.toStringTag]: 'Set' } as unknown)).toBe(false);
+
+    expect(valueGuard).not.toHaveBeenCalled();
+  });
+
   it('supports nested combinators', () => {
     const isNested = setOf(arrayOf(isString));
 

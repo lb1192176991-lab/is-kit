@@ -112,6 +112,19 @@ describe('mapOf (runtime)', () => {
     expect(isStringNumberMap(undefined as unknown)).toBe(false);
   });
 
+  it('rejects non-map inputs without invoking the key or value guards', () => {
+    const keyGuard = jest.fn(isString);
+    const valueGuard = jest.fn(isNumber);
+    const isValidMap = mapOf(keyGuard, valueGuard);
+
+    expect(isValidMap([['a', 1]] as unknown)).toBe(false);
+    expect(isValidMap({ a: 1 } as unknown)).toBe(false);
+    expect(isValidMap({ [Symbol.toStringTag]: 'Map' } as unknown)).toBe(false);
+
+    expect(keyGuard).not.toHaveBeenCalled();
+    expect(valueGuard).not.toHaveBeenCalled();
+  });
+
   it('supports nested combinators', () => {
     const isNested = mapOf(isString, setOf(isNumber));
 

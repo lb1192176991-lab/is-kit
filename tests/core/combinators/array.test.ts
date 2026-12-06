@@ -37,6 +37,23 @@ describe('arrayOf (runtime)', () => {
     expect(isStringArray(undefined as unknown)).toBe(false);
   });
 
+  it('skips the element guard for non-array inputs', () => {
+    const elementGuard = jest.fn(isString);
+    const isValidArray = arrayOf(elementGuard);
+
+    expect(isValidArray('not array' as unknown)).toBe(false);
+    expect(isValidArray({ 0: 'a', length: 1 } as unknown)).toBe(false);
+    expect(elementGuard).not.toHaveBeenCalled();
+  });
+
+  it('does not invoke the element guard for an empty array', () => {
+    const elementGuard = jest.fn(isString);
+    const isValidArray = arrayOf(elementGuard);
+
+    expect(isValidArray([])).toBe(true);
+    expect(elementGuard).not.toHaveBeenCalled();
+  });
+
   it('rejects sparse arrays if the hole makes predicate fail', () => {
     const arr = [] as unknown[];
     arr[1] = 'a';
@@ -144,6 +161,23 @@ describe('nonEmptyArrayOf (runtime)', () => {
   it('rejects non-array inputs', () => {
     expect(isNonEmptyStringArray('not array' as unknown)).toBe(false);
     expect(isNonEmptyStringArray({ 0: 'a', length: 1 } as unknown)).toBe(false);
+  });
+
+  it('skips the element guard for non-array inputs', () => {
+    const elementGuard = jest.fn(isString);
+    const isValid = nonEmptyArrayOf(elementGuard);
+
+    expect(isValid('not array' as unknown)).toBe(false);
+    expect(isValid({ 0: 'a', length: 1 } as unknown)).toBe(false);
+    expect(elementGuard).not.toHaveBeenCalled();
+  });
+
+  it('does not invoke the element guard for an empty array', () => {
+    const elementGuard = jest.fn(isString);
+    const isValid = nonEmptyArrayOf(elementGuard);
+
+    expect(isValid([])).toBe(false);
+    expect(elementGuard).not.toHaveBeenCalled();
   });
 
   it('bypasses overridden iterators on array subclasses', () => {
